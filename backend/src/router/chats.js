@@ -1,7 +1,14 @@
 const express = require('express');
 const { isAuthenticated, isCommunityOwner } = require('../middleware/auth');
 const validateId = require('../middleware/validateId');
-const chats = require('../controller/chats');
+const communities = require('../controller/chats/communities');
+const membership = require('../controller/chats/membership');
+const reports = require('../controller/chats/reports');
+const messages = require('../controller/chats/messages');
+const comments = require('../controller/chats/comments');
+const likes = require('../controller/chats/likes');
+const media = require('../controller/chats/media');
+const activity = require('../controller/chats/activity');
 
 const router = express.Router();
 
@@ -14,42 +21,42 @@ router.param('media', validateId);
 router.param('report', validateId);
 
 // communities (browsing public communities is unauthenticated at GET /api/public/communities)
-router.post('/communities', chats.createCommunity);
-router.get('/communities', chats.getUserCommunities);
-router.get('/communities/search', chats.searchCommunity);
-router.get('/communities/:community', chats.getCommunityDetails);
-router.put('/communities/:community', isCommunityOwner, chats.updateCommunity);
-router.put('/communities/:community/picture', isCommunityOwner, chats.updateCommunityPicture);
-router.delete('/communities/:community', isCommunityOwner, chats.deleteCommunity);
-router.post('/communities/:community/join', chats.joinCommunity);
-router.post('/communities/:community/leave', chats.leaveCommunity);
-router.post('/communities/:community/remove-member', isCommunityOwner, chats.removeMember);
+router.post('/communities', communities.createCommunity);
+router.get('/communities', communities.getUserCommunities);
+router.get('/communities/search', communities.searchCommunity);
+router.get('/communities/:community', communities.getCommunityDetails);
+router.put('/communities/:community', isCommunityOwner, communities.updateCommunity);
+router.put('/communities/:community/picture', isCommunityOwner, communities.updateCommunityPicture);
+router.delete('/communities/:community', isCommunityOwner, communities.deleteCommunity);
+router.post('/communities/:community/join', membership.joinCommunity);
+router.post('/communities/:community/leave', membership.leaveCommunity);
+router.post('/communities/:community/remove-member', isCommunityOwner, membership.removeMember);
 
 // moderation
-router.post('/reports', chats.createReport);
-router.get('/communities/:community/reports', isCommunityOwner, chats.getCommunityReports);
-router.patch('/communities/:community/reports/:report', isCommunityOwner, chats.updateReport);
+router.post('/reports', reports.createReport);
+router.get('/communities/:community/reports', isCommunityOwner, reports.getCommunityReports);
+router.patch('/communities/:community/reports/:report', isCommunityOwner, reports.updateReport);
 
 // messages
-router.post('/messages', chats.postMessage);
-router.get('/messages/:community', chats.getMessages);
-router.put('/messages/:message', chats.editMessage);
-router.delete('/messages/:message', chats.deleteMessage);
+router.post('/messages', messages.postMessage);
+router.get('/messages/:community', messages.getMessages);
+router.put('/messages/:message', messages.editMessage);
+router.delete('/messages/:message', messages.deleteMessage);
 
 // comments
-router.post('/comments', chats.postComment);
-router.get('/comments/:message', chats.getComments);
-router.put('/comments/:comment', chats.editComment);
-router.delete('/comments/:comment', chats.deleteComment);
+router.post('/comments', comments.postComment);
+router.get('/comments/:message', comments.getComments);
+router.put('/comments/:comment', comments.editComment);
+router.delete('/comments/:comment', comments.deleteComment);
 
 // likes
-router.post('/likes', chats.likeComment);
-router.delete('/likes', chats.unlikeComment);
+router.post('/likes', likes.likeComment);
+router.delete('/likes', likes.unlikeComment);
 
 // media & activity
-router.get('/media', chats.getUserMedia);
-router.get('/media/:media/file', chats.streamMedia);
-router.delete('/media/:media', chats.deleteMedia);
-router.get('/activity', chats.getUserActivity);
+router.get('/media', media.getUserMedia);
+router.get('/media/:media/file', media.streamMedia);
+router.delete('/media/:media', media.deleteMedia);
+router.get('/activity', activity.getUserActivity);
 
 module.exports = router;
