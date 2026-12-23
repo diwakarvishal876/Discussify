@@ -47,9 +47,7 @@ exports.postComment = async (req, res) => {
         await existingMessage.save();
 
         const recipient = await User.findById(existingMessage.user);
-        console.log("permission", recipient.notificationPermission)
-
-        if (recipient.notificationPermission) {
+        if (recipient && !recipient.isDeleted && recipient.notificationPermission) {
             await notify(existingMessage.user, userId, `${req.user.username} commented on your message`);
         }
 
@@ -98,12 +96,19 @@ exports.getComments = async (req, res) => {
             .limit(limit)
             .lean();
 
+        const likedComments = await Like.find({
+            user: userId,
+            comment: { $in: comments.map((comment) => comment._id) }
+        }).select('comment').lean();
+        const likedIds = new Set(likedComments.map((like) => like.comment.toString()));
+
         const data = comments.map((comment) => ({
             _id: comment._id,
             content: comment.content,
             createdAt: comment.createdAt,
             user: publicUser(comment.user),
-            likeCount: comment.likes.length
+            likeCount: comment.likes.length,
+            likedByMe: likedIds.has(comment._id.toString())
         }));
 
         return res.status(200).json({

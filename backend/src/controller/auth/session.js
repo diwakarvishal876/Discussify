@@ -52,10 +52,10 @@ exports.Login = async (req, res) => {
             user: privateUser(currentUser)
         });
     } catch (error) {
+        console.error('Login failed:', error);
         return res.status(500).json({
             success: false,
-            message: 'Server Error, unable to login',
-            error: error.message
+            message: 'Server Error, unable to login'
         });
     }
 };
