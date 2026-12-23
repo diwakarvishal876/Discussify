@@ -22,4 +22,9 @@ const InvitationSchema = new mongoose.Schema({
     strictQuery: true
 });
 
+InvitationSchema.index({ receiver: 1, createdAt: -1 });
+InvitationSchema.index({ receiver: 1, community: 1 });
+InvitationSchema.index({ community: 1 });
+InvitationSchema.index({ sender: 1 });
+
 module.exports = mongoose.model('Invitation', InvitationSchema);

@@ -5,8 +5,7 @@ const OtpSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Email is required'],
         trim: true,
-        lowercase: true,
-        index: true
+        lowercase: true
     },
     codeHash: {
         type: String,
@@ -26,6 +25,7 @@ const OtpSchema = new mongoose.Schema({
     strictQuery: true
 });
 
+OtpSchema.index({ email: 1, createdAt: -1 });
 OtpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('Otp', OtpSchema);

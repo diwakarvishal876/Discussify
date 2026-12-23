@@ -55,4 +55,9 @@ const CommunitySchema = new mongoose.Schema({
     strictQuery: true
 });
 
+CommunitySchema.index({ type: 1, createdAt: -1 });
+CommunitySchema.index({ type: 1, category: 1, createdAt: -1 });
+CommunitySchema.index({ members: 1, createdAt: -1 });
+CommunitySchema.index({ owner: 1 });
+
 module.exports = mongoose.model('Community', CommunitySchema);

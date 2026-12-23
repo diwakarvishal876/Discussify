@@ -27,4 +27,7 @@ const CommentSchema = new mongoose.Schema({
     strictQuery: true
 });
 
+CommentSchema.index({ message: 1, createdAt: -1 });
+CommentSchema.index({ user: 1 });
+
 module.exports = mongoose.model('Comment', CommentSchema);

@@ -31,4 +31,7 @@ const MessageSchema = new mongoose.Schema({
     strictQuery: true
 });
 
+MessageSchema.index({ community: 1, createdAt: -1 });
+MessageSchema.index({ user: 1 });
+
 module.exports = mongoose.model('Message', MessageSchema);

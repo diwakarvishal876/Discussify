@@ -17,4 +17,7 @@ const LikeSchema = new mongoose.Schema({
     strictQuery: true
 });
 
+LikeSchema.index({ user: 1, comment: 1 });
+LikeSchema.index({ comment: 1 });
+
 module.exports = mongoose.model('Like', LikeSchema);

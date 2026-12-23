@@ -52,4 +52,8 @@ const MediaSchema = new mongoose.Schema({
     strictQuery: true
 });
 
+MediaSchema.index({ owner: 1, usage: 1, createdAt: -1 });
+MediaSchema.index({ community: 1 });
+MediaSchema.index({ message: 1 });
+
 module.exports = mongoose.model('Media', MediaSchema);

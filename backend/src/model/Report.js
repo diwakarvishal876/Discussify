@@ -42,4 +42,7 @@ const ReportSchema = new mongoose.Schema({
     strictQuery: true
 });
 
+ReportSchema.index({ community: 1, createdAt: -1 });
+ReportSchema.index({ community: 1, status: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Report', ReportSchema);

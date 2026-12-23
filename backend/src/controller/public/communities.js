@@ -25,14 +25,16 @@ exports.browsePublicCommunities = async (req, res) => {
                     : { createdAt: -1 };
 
         const total = await Community.countDocuments(filter);
-        const communities = await Community.aggregate([
-            { $match: filter },
-            { $addFields: { discussionCount: { $size: '$messages' } } },
-            { $sort: order },
+        const pipeline = [{ $match: filter }];
+        if (sort !== 'active') pipeline.push({ $sort: order });
+        pipeline.push({ $addFields: { discussionCount: { $size: '$messages' } } });
+        if (sort === 'active') pipeline.push({ $sort: order });
+        pipeline.push(
             { $skip: skip },
             { $limit: limit },
             { $project: { name: 1, category: 1, createdAt: 1, discussionCount: 1 } }
-        ]);
+        );
+        const communities = await Community.aggregate(pipeline);
 
         return res.status(200).json({
             success: true,
