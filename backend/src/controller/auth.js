@@ -10,9 +10,16 @@ const Notification = require('../model/Notification');
 const { sendMail } = require('../utils/mailer');
 const { saveUpload, deleteUpload } = require('../utils/fileStorage');
 const { privateUser } = require('../utils/helpers');
+const {
+    isValidEmail,
+    validateName,
+    validateUsername,
+    validatePassword,
+    validateBio,
+    validateTheme
+} = require('../utils/validator');
 const { authCookieOptions, clearCookieOptions } = require('../config/cookie');
 
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const OTP_TTL_MINUTES = 10;
 const RESET_TTL_MINUTES = 30;
 
@@ -22,7 +29,7 @@ exports.sendOtp = async (req, res) => {
     try {
         const { email } = req.body;
 
-        if (!email || !EMAIL_REGEX.test(email)) {
+        if (!isValidEmail(email)) {
             return res.status(400).json({
                 success: false,
                 message: 'A valid email is required'
@@ -77,15 +84,21 @@ exports.signUp = async (req, res) => {
             });
         }
 
-        if (!EMAIL_REGEX.test(email)) {
+        if (!isValidEmail(email)) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid email. Enter a valid emailId.'
             });
         }
 
+        const fieldError = validateName(name) || validateUsername(username) ||
+            validatePassword(password) || (bio !== undefined && validateBio(bio));
+        if (fieldError) {
+            return res.status(400).json({ success: false, message: fieldError });
+        }
+
         const normalisedEmail = email.toLowerCase();
-        const normalisedUsername = username.toLowerCase();
+        const normalisedUsername = username.trim().toLowerCase();
 
         const latestOtp = await Otp.findOne({ email: normalisedEmail }).sort({ createdAt: -1 });
         if (
@@ -166,11 +179,16 @@ exports.Login = async (req, res) => {
             });
         }
 
-        if (!EMAIL_REGEX.test(email)) {
+        if (!isValidEmail(email)) {
             return res.status(400).json({
                 success: false,
                 message: 'Invalid email. Enter a valid emailId.'
             });
+        }
+
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            return res.status(400).json({ success: false, message: passwordError });
         }
 
         const currentUser = await User.findOne({ email: email.toLowerCase() }).select('+password');
@@ -257,10 +275,10 @@ exports.logout = async (req, res) => {
 exports.forgotPassword = async (req, res) => {
     try {
         const { email } = req.body;
-        if (!email) {
+        if (!isValidEmail(email)) {
             return res.status(400).json({
                 success: false,
-                message: 'Email is required'
+                message: 'A valid email is required'
             });
         }
 
@@ -303,6 +321,15 @@ exports.resetPassword = async (req, res) => {
                 success: false,
                 message: 'Email, token and new password are required'
             });
+        }
+
+        if (!isValidEmail(email)) {
+            return res.status(400).json({ success: false, message: 'A valid email is required' });
+        }
+
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            return res.status(400).json({ success: false, message: passwordError });
         }
 
         const user = await User.findOne({ email: email.toLowerCase() }).select('+resetTokenHash +resetTokenExpiry');
@@ -366,12 +393,21 @@ exports.updateUser = async (req, res, next) => {
         const { name, username, bio, theme } = req.body;
         const updateData = {};
 
+        const fieldError =
+            (name !== undefined && validateName(name)) ||
+            (username !== undefined && validateUsername(username)) ||
+            (bio !== undefined && validateBio(bio)) ||
+            (theme !== undefined && validateTheme(theme));
+        if (fieldError) {
+            return res.status(400).json({ success: false, message: fieldError, data: null });
+        }
+
         if (name !== undefined) updateData.name = name;
         if (bio !== undefined) updateData.bio = bio;
         if (theme !== undefined) updateData.theme = theme;
 
         if (username !== undefined) {
-            const normalisedUsername = String(username).toLowerCase();
+            const normalisedUsername = username.trim().toLowerCase();
             const taken = await User.findOne({ username: normalisedUsername, _id: { $ne: userId } });
             if (taken) {
                 return res.status(409).json({

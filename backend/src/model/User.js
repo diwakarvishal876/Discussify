@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { USERNAME_REGEX, isValidEmail } = require('../utils/validator');
 
 const UserSchema = new mongoose.Schema({
     name: {
@@ -14,14 +15,15 @@ const UserSchema = new mongoose.Schema({
         lowercase: true,
         minlength: [3, 'Username must be at least 3 characters'],
         maxlength: [30, 'Username cannot exceed 30 characters'],
-        match: [/^[a-z0-9_]+$/, 'Username can only contain letters, numbers and underscores']
+        match: [USERNAME_REGEX, 'Username can only contain letters, numbers and underscores']
     },
     email: {
         type: String,
         required: [true, 'Email is required'],
         unique: true,
         trim: true,
-        lowercase: true
+        lowercase: true,
+        validate: [isValidEmail, 'A valid email is required']
     },
     password: {
         type: String,
