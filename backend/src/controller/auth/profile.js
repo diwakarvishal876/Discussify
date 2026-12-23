@@ -9,6 +9,7 @@ const { saveUpload, deleteUpload } = require('../../utils/fileStorage');
 const { privateUser } = require('../../utils/helpers');
 const { validateName, validateUsername, validateBio, validateTheme } = require('../../utils/validator');
 const { clearCookieOptions } = require('../../config/cookie');
+const { deleteCommunityWithContent } = require('../../services/communityCleanup');
 
 exports.fetchUser = async (req, res, next) => {
     try {
@@ -162,7 +163,7 @@ exports.deleteUser = async (req, res, next) => {
                 community.members = community.members.filter((member) => member.toString() !== userId.toString());
                 await community.save();
             } else {
-                await Community.findByIdAndDelete(community._id);
+                await deleteCommunityWithContent(community._id);
             }
         }
 

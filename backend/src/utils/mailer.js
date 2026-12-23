@@ -7,8 +7,7 @@ console.log('SMTP setting loaded:', {
     user: Boolean(process.env.SMTP_USER),
     pass: Boolean(process.env.SMTP_PASS)
 });
-// without SMTP credentials the mail is logged instead, so the app still runs locally
-if (process.env.SMTP_HOST && process.env.SMTP_USER) {
+if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
     transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: Number(process.env.SMTP_PORT) || 587,
@@ -24,22 +23,16 @@ if (process.env.SMTP_HOST && process.env.SMTP_USER) {
 }
 
 const sendMail = async ({ to, subject, text }) => {
-    console.log(text);
     if (!transporter) {
-        console.log(`[mail disabled] to=${to} subject=${subject}\n${text}`);
-        return;
+        throw new Error('SMTP is not configured');
     }
 
-    try {
-        await transporter.sendMail({
-            from: process.env.SMTP_FROM || process.env.SMTP_USER,
-            to,
-            subject,
-            text
-        });
-    } catch (error) {
-        console.error('Unable to send email:', error.message, error.stack);
-    }
+    return transporter.sendMail({
+        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+        to,
+        subject,
+        text
+    });
 };
 
 module.exports = { sendMail };

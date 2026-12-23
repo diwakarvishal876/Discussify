@@ -1,8 +1,7 @@
 const Notification = require('../../model/Notification');
 const User = require('../../model/User');
 const { paginate } = require('../../utils/pagination');
-
-const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const { escapeRegex } = require('../../utils/search');
 
 const mediaInfo = (media) => ({
     _id: media._id,

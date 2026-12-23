@@ -1,14 +1,10 @@
-const Message = require('../../model/Message');
-const Comment = require('../../model/Comment');
-const Like = require('../../model/Like');
 const Community = require('../../model/Community');
 const User = require('../../model/User');
 const Media = require('../../model/Media');
-const Invitation = require('../../model/Invitation');
-const Report = require('../../model/Report');
 const { saveUpload, deleteUpload } = require('../../utils/fileStorage');
 const { publicUser, isMember } = require('../../utils/helpers');
 const { paginate, escapeRegex, mediaInfo } = require('./common');
+const { deleteCommunityWithContent } = require('../../services/communityCleanup');
 
 exports.createCommunity = async (req, res) => {
     try {
@@ -268,21 +264,7 @@ exports.updateCommunityPicture = async (req, res) => {
 exports.deleteCommunity = async (req, res) => {
     try {
         const { community } = req.params;
-
-        const files = await Media.find({ community }).select('+filename');
-        files.forEach((file) => deleteUpload(file.filename));
-
-        const messageIds = await Message.find({ community }).distinct('_id');
-        const commentIds = await Comment.find({ message: { $in: messageIds } }).distinct('_id');
-
-        await Like.deleteMany({ comment: { $in: commentIds } });
-        await Comment.deleteMany({ message: { $in: messageIds } });
-        await Message.deleteMany({ community });
-        await Media.deleteMany({ community });
-        await Invitation.deleteMany({ community });
-        await Report.deleteMany({ community });
-        await Community.findByIdAndDelete(community);
-        await User.updateMany({ communities: community }, { $pull: { communities: community } });
+        await deleteCommunityWithContent(community);
 
         return res.status(200).json({
             success: true,

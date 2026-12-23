@@ -25,16 +25,21 @@ exports.forgotPassword = async (req, res) => {
             await user.save();
 
             const link = `${process.env.CLIENT_URL || 'http://localhost:5173'}/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
-            await sendMail({
-                to: user.email,
-                subject: 'Reset your Discussify password',
-                text: `Use this link to reset your password within ${RESET_TTL_MINUTES} minutes: ${link}`
-            });
+            try {
+                await sendMail({
+                    to: user.email,
+                    subject: 'Reset your Discussify password',
+                    text: `Use this link to reset your password within ${RESET_TTL_MINUTES} minutes: ${link}`
+                });
+            } catch (error) {
+                // Keep the response identical for registered and unknown addresses.
+                console.error('Unable to send password reset email:', error.message);
+            }
         }
 
         return res.status(200).json({
             success: true,
-            message: 'If that email is registered, a reset link has been sent'
+            message: 'If that email is registered, the reset request has been processed'
         });
     } catch (error) {
         return res.status(500).json({

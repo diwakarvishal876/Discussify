@@ -47,10 +47,10 @@ exports.sendOtp = async (req, res) => {
             message: 'Verification code sent to your email'
         });
     } catch (error) {
+        console.error('Unable to send verification code:', error.message);
         return res.status(500).json({
             success: false,
-            message: 'Server Error, unable to send verification code',
-            error: error.message
+            message: 'Unable to send verification code'
         });
     }
 };
@@ -121,11 +121,15 @@ exports.signUp = async (req, res) => {
         latestOtp.used = true;
         await latestOtp.save();
 
-        await sendMail({
-            to: user.email,
-            subject: 'Welcome to Discussify',
-            text: `Hi ${user.name}, your Discussify account @${user.username} is ready. Jump in and join a community.`
-        });
+        try {
+            await sendMail({
+                to: user.email,
+                subject: 'Welcome to Discussify',
+                text: `Hi ${user.name}, your Discussify account @${user.username} is ready. Jump in and join a community.`
+            });
+        } catch (error) {
+            console.error('Unable to send welcome email:', error.message);
+        }
 
         return res.status(201).json({
             success: true,

@@ -1,21 +1,23 @@
 const Community = require('../../model/Community');
 const { loadPublicCommunity } = require('./common');
+const { paginate } = require('../../utils/pagination');
+const { escapeRegex } = require('../../utils/search');
 
 exports.browsePublicCommunities = async (req, res) => {
     try {
-        const page = Math.max(Number(req.query.page) || 1, 1);
-        const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
+        const { page, limit, skip } = paginate(req);
         const { category, sort, search } = req.query;
-        console.log(req.query)
+
+        if (search !== undefined && (typeof search !== 'string' || search.length > 100)) {
+            return res.status(400).json({ success: false, message: 'Search must be at most 100 characters' });
+        }
 
         const filter = { type: 'public' };
         if (category) filter.category = category;
 
         if (search) {
-            filter.name = { $regex: search, $options: "i" }
+            filter.name = { $regex: escapeRegex(search), $options: 'i' };
         }
-
-        console.log(filter)
 
         const order =
             sort === 'oldest' ? { createdAt: 1 }
@@ -27,7 +29,7 @@ exports.browsePublicCommunities = async (req, res) => {
             { $match: filter },
             { $addFields: { discussionCount: { $size: '$messages' } } },
             { $sort: order },
-            { $skip: (page - 1) * limit },
+            { $skip: skip },
             { $limit: limit },
             { $project: { name: 1, category: 1, createdAt: 1, discussionCount: 1 } }
         ]);

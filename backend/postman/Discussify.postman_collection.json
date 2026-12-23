@@ -46,7 +46,7 @@
                 }
               ]
             },
-            "description": "No login required. sort: newest, oldest, or active. category and search are optional."
+            "description": "No login required. sort: newest, oldest, or active. category and search are optional. Search is literal and limited to 100 characters."
           },
           "response": []
         },

@@ -55,8 +55,10 @@ exports.streamMedia = async (req, res) => {
         // files inside a private community are only served to members, its owner or a site admin
         if (file.community) {
             const community = await Community.findById(file.community).lean();
+            if (!community) {
+                return res.status(404).json({ success: false, message: 'Media not found' });
+            }
             const allowed =
-                !community ||
                 community.type !== 'private' ||
                 isMember(community, userId) ||
                 isOwner(community, userId) ||

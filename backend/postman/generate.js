@@ -6,7 +6,7 @@ const paging = { page: '1', limit: '10' };
 
 const groups = [
   ['Public', [
-    ['GET', '/api/public/communities', 'Browse communities', null, { ...paging, category: 'general', sort: 'newest', search: '' }, 'No login required. sort: newest, oldest, or active. category and search are optional.'],
+    ['GET', '/api/public/communities', 'Browse communities', null, { ...paging, category: 'general', sort: 'newest', search: '' }, 'No login required. sort: newest, oldest, or active. category and search are optional. Search is literal and limited to 100 characters.'],
     ['GET', '/api/public/communities/{{communityId}}', 'Public community', null, null, 'Only public communities are visible.'],
     ['GET', '/api/public/communities/{{communityId}}/messages', 'Public messages', null, paging],
     ['GET', '/api/public/messages/{{messageId}}/comments', 'Public comments', null, paging],
